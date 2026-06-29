@@ -60,15 +60,16 @@
   .feedback.correct { color: var(--correct); }
   .feedback.wrong { color: var(--wrong); }
 
-  /* Modals Overlay */
-  .modal-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,17,23,0.96); z-index: 10; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
+  /* Full Screen Overlays for Level Clear and Welcome Modals */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,17,23,0.97); z-index: 500; flex-direction: column; justify-content: center; align-items: center; padding: 24px; }
   .modal-overlay.show { display: flex; }
+  
   .modal-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--accent); margin-bottom: 12px; text-align: center; }
   .modal-text { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; text-align: center; line-height: 1.6; max-width: 360px; }
   
   /* Bulleted Instructions Style */
-  .instructions-list { text-align: left; color: var(--text); font-size: 0.9rem; margin-bottom: 24px; line-height: 1.7; max-width: 340px; }
-  .instructions-list li { margin-bottom: 8px; list-style-type: none; position: relative; padding-left: 20px; }
+  .instructions-list { text-align: left; color: var(--text); font-size: 0.9rem; margin-bottom: 28px; line-height: 1.6; max-width: 340px; }
+  .instructions-list li { margin-bottom: 12px; list-style-type: none; position: relative; padding-left: 24px; }
   .instructions-list li::before { content: "✦"; position: absolute; left: 0; color: var(--accent); }
 </style>
 </head>
@@ -84,6 +85,26 @@
   </div>
 </div>
 
+<!-- Welcome / Instructions Full Screen Modal -->
+<div class="modal-overlay show" id="welcome-modal">
+  <div class="modal-title">¡Bienvenidos a Aventura!</div>
+  <p class="modal-text">Master your Spanish vocabulary pack by solving the level scrambled words. Here is how to play:</p>
+  <ul class="instructions-list">
+    <li>Look at the English meaning provided at the top.</li>
+    <li>Tap the letter tiles in the correct order to spell out the matching Spanish word.</li>
+    <li>Stuck? Tap the <strong>Pista (-10 🪙)</strong> button to automatically reveal the next letter!</li>
+    <li>Clear all 5 words in a category to unlock the next level.</li>
+  </ul>
+  <button class="game-btn" style="background:var(--accent); color:#111; font-weight:600; width: 100%; max-width:300px; padding:14px;" onclick="closeWelcomeModal()">Start Game</button>
+</div>
+
+<!-- Level Complete Full Screen Overlay -->
+<div class="modal-overlay" id="level-modal">
+  <div class="modal-title" id="modal-title">¡Nivel Completado!</div>
+  <p class="modal-text" id="modal-text">You've successfully solved all the words in this category. Ready for the next challenge?</p>
+  <button class="game-btn" style="background:var(--accent); color:#111; font-weight:600; padding:14px 28px;" onclick="closeModal()">Advance to Next Level →</button>
+</div>
+
 <header>
   <h1>Aventura</h1>
 </header>
@@ -96,27 +117,6 @@
 
 <div class="container">
   <div class="game-card">
-    
-    <!-- Instructions / Welcome Modal -->
-    <div class="modal-overlay show" id="welcome-modal">
-      <div class="modal-title">¡Bienvenidos a Aventura!</div>
-      <p class="modal-text">Master your Spanish vocabulary pack by solving the level scrambled words. Here is how to play:</p>
-      <ul class="instructions-list">
-        <li>Look at the English meaning provided at the top.</li>
-        <li>Tap the letter tiles in the correct order to spell out the matching Spanish word.</li>
-        <li>Stuck? Tap the <strong>Hint (-10 🪙)</strong> button to automatically reveal the next letter!</li>
-        <li>Clear all 5 words in a category to unlock the next level.</li>
-      </ul>
-      <button class="game-btn" style="background:var(--accent); color:#111; font-weight:600; width: 80%;" onclick="closeWelcomeModal()">Start Game</button>
-    </div>
-
-    <!-- Level Complete Overlay -->
-    <div class="modal-overlay" id="level-modal">
-      <div class="modal-title" id="modal-title">¡Nivel Completado!</div>
-      <p class="modal-text" id="modal-text">You've successfully solved all the words in this category. Ready for the next challenge?</p>
-      <button class="game-btn" style="background:var(--accent); color:#111; font-weight:600;" onclick="closeModal()">Advance to Next Level →</button>
-    </div>
-
     <div class="level-indicator" id="category-label">Category</div>
     <div class="clue-meaning" id="meaning-label">English Meaning</div>
     
@@ -186,8 +186,8 @@ let currentWordIdx = 0;
 let score = 0;
 let coins = 100;
 let currentWordObj = null;
-let poolLetters = []; // Holds items: { char, originalIndex }
-let currentAnswerIndices = []; // Track pool indexes of currently selected items
+let poolLetters = []; 
+let currentAnswerIndices = []; 
 
 // ── INITIALIZATION ─────────────────────────────────────────────────────────
 function initGame() {
@@ -202,7 +202,6 @@ function initGame() {
   document.getElementById('next-btn').style.display = "none";
   currentAnswerIndices = [];
   
-  // Build blank layout slots
   const slotsContainer = document.getElementById('slots-container');
   slotsContainer.innerHTML = "";
   for (let i = 0; i < currentWordObj.es.length; i++) {
@@ -211,7 +210,6 @@ function initGame() {
     slotsContainer.appendChild(slot);
   }
   
-  // Scramble letters tracking original characteristics
   poolLetters = currentWordObj.es.split('').map((char, index) => ({ char, index }));
   do {
     shuffleArray(poolLetters);
@@ -265,7 +263,7 @@ function tapLetter(poolIdx) {
 }
 
 function useHint() {
-  if (document.getElementById('next-btn').style.display === "block") return; // Already solved
+  if (document.getElementById('next-btn').style.display === "block") return; 
   if (coins < 10) {
     const feedback = document.getElementById('feedback');
     feedback.textContent = "❌ ¡No tienes suficientes monedas!";
@@ -273,13 +271,11 @@ function useHint() {
     return;
   }
   
-  // Find index of the next targeted character needed sequentially
   const currentFilledLength = currentAnswerIndices.length;
   if (currentFilledLength >= currentWordObj.es.length) return;
   
   const neededChar = currentWordObj.es[currentFilledLength];
   
-  // Search pool for unclicked tile holding that specific required value
   let targetPoolIdx = -1;
   for (let i = 0; i < poolLetters.length; i++) {
     if (poolLetters[i].char === neededChar && !currentAnswerIndices.includes(i)) {
@@ -296,7 +292,6 @@ function useHint() {
     renderSlots();
     renderPool();
     
-    // Highlight the hinted cell visually
     const slots = document.querySelectorAll('.tile-slot');
     slots[currentAnswerIndices.length - 1].classList.add('hinted');
     
@@ -313,7 +308,7 @@ function checkAnswer() {
   
   if (userString === currentWordObj.es) {
     score += 100;
-    coins += 20; // Reward bonus coins on puzzle clear
+    coins += 20; 
     document.getElementById('stat-score').textContent = score;
     document.getElementById('stat-coins').querySelector('span').textContent = coins;
     feedback.textContent = "¡Excelente! +100 pts (+20 🪙)";
