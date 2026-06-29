@@ -25,9 +25,10 @@
   header { padding: 30px 24px 20px; text-align: center; border-bottom: 1px solid var(--border); }
   header h1 { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--accent); letter-spacing: -.01em; }
   
-  .stats-bar { display: flex; justify-content: space-between; max-width: 500px; margin: 20px auto 0; padding: 0 16px; font-size: 0.9rem; font-weight: 500; }
-  .stat-box { background: var(--surface); border: 1px solid var(--border); padding: 8px 16px; border-radius: 20px; color: var(--text); }
+  .stats-bar { display: flex; justify-content: space-between; max-width: 500px; margin: 20px auto 0; padding: 0 16px; font-size: 0.85rem; font-weight: 500; gap: 8px; }
+  .stat-box { background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 20px; color: var(--text); flex: 1; text-align: center; white-space: nowrap; }
   .stat-box span { color: var(--accent); font-weight: 600; }
+  #stat-coins span { color: #ffd166; }
 
   .container { max-width: 500px; margin: 0 auto; padding: 0 16px; }
   
@@ -35,12 +36,13 @@
   .level-indicator { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent2); font-weight: 600; margin-bottom: 6px; }
   .clue-meaning { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--text); margin-bottom: 24px; font-weight: 400; }
   
-  /* Tile Slots (Where clicked letters go) */
+  /* Tile Slots */
   .slots-wrap { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; min-height: 46px; margin-bottom: 30px; }
   .tile-slot { width: 40px; height: 44px; border-bottom: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--accent); transition: all 0.2s; }
   .tile-slot.filled { border-bottom-color: var(--accent); }
+  .tile-slot.hinted { color: #ffd166; border-bottom-color: #ffd166; }
 
-  /* Letter Pool (Scrambled choices) */
+  /* Letter Pool */
   .pool-wrap { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
   .letter-tile { width: 44px; height: 44px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 600; color: var(--text); cursor: pointer; transition: all 0.1s; box-shadow: 0 3px 0 var(--border); }
   .letter-tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
@@ -48,19 +50,26 @@
 
   /* Controls */
   .btn-row { display: flex; gap: 10px; justify-content: center; }
-  .game-btn { background: var(--surface); border: 1.5px solid var(--border); color: var(--text); padding: 12px 24px; border-radius: 10px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif; }
+  .game-btn { background: var(--surface); border: 1.5px solid var(--border); color: var(--text); padding: 12px 20px; border-radius: 10px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif; }
   .game-btn:hover { border-color: var(--accent); }
+  .game-btn.hint-btn { border-color: rgba(255,209,102,0.4); color: #ffd166; }
+  .game-btn.hint-btn:hover { border-color: #ffd166; }
   .game-btn.primary { background: var(--accent); color: #111; border: none; font-weight: 600; display: none; }
   
   .feedback { margin-top: 20px; font-size: 1.1rem; font-weight: 600; min-height: 26px; }
   .feedback.correct { color: var(--correct); }
   .feedback.wrong { color: var(--wrong); }
 
-  /* Success Screen Overlay */
-  .modal-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,17,23,0.95); z-index: 10; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
+  /* Modals Overlay */
+  .modal-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,17,23,0.96); z-index: 10; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
   .modal-overlay.show { display: flex; }
-  .modal-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--accent); margin-bottom: 10px; }
-  .modal-text { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; text-align: center; line-height: 1.5; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--accent); margin-bottom: 12px; text-align: center; }
+  .modal-text { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; text-align: center; line-height: 1.6; max-width: 360px; }
+  
+  /* Bulleted Instructions Style */
+  .instructions-list { text-align: left; color: var(--text); font-size: 0.9rem; margin-bottom: 24px; line-height: 1.7; max-width: 340px; }
+  .instructions-list li { margin-bottom: 8px; list-style-type: none; position: relative; padding-left: 20px; }
+  .instructions-list li::before { content: "✦"; position: absolute; left: 0; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -82,10 +91,25 @@
 <div class="stats-bar">
   <div class="stat-box">Nivel: <span id="stat-level">1</span></div>
   <div class="stat-box">Puntos: <span id="stat-score">0</span></div>
+  <div class="stat-box" id="stat-coins">Monedas: 🪙<span>100</span></div>
 </div>
 
 <div class="container">
   <div class="game-card">
+    
+    <!-- Instructions / Welcome Modal -->
+    <div class="modal-overlay show" id="welcome-modal">
+      <div class="modal-title">¡Bienvenidos a Aventura!</div>
+      <p class="modal-text">Master your Spanish vocabulary pack by solving the level scrambled words. Here is how to play:</p>
+      <ul class="instructions-list">
+        <li>Look at the English meaning provided at the top.</li>
+        <li>Tap the letter tiles in the correct order to spell out the matching Spanish word.</li>
+        <li>Stuck? Tap the <strong>Hint (-10 🪙)</strong> button to automatically reveal the next letter!</li>
+        <li>Clear all 5 words in a category to unlock the next level.</li>
+      </ul>
+      <button class="game-btn" style="background:var(--accent); color:#111; font-weight:600; width: 80%;" onclick="closeWelcomeModal()">Start Game</button>
+    </div>
+
     <!-- Level Complete Overlay -->
     <div class="modal-overlay" id="level-modal">
       <div class="modal-title" id="modal-title">¡Nivel Completado!</div>
@@ -104,6 +128,7 @@
     
     <div class="btn-row">
       <button class="game-btn" onclick="clearAnswer()">Borrar</button>
+      <button class="game-btn hint-btn" onclick="useHint()">Pista (-10🪙)</button>
       <button class="game-btn primary" id="next-btn" onclick="nextWord()">Siguiente →</button>
     </div>
     
@@ -159,8 +184,10 @@ const LEVELS = [
 let currentLevelIdx = 0;
 let currentWordIdx = 0;
 let score = 0;
+let coins = 100;
 let currentWordObj = null;
-let currentAnswerIndices = []; // Track original pool index of selected letters
+let poolLetters = []; // Holds items: { char, originalIndex }
+let currentAnswerIndices = []; // Track pool indexes of currently selected items
 
 // ── INITIALIZATION ─────────────────────────────────────────────────────────
 function initGame() {
@@ -169,6 +196,7 @@ function initGame() {
   document.getElementById('meaning-label').textContent = currentWordObj.en;
   document.getElementById('stat-level').textContent = currentLevelIdx + 1;
   document.getElementById('stat-score').textContent = score;
+  document.getElementById('stat-coins').querySelector('span').textContent = coins;
   document.getElementById('feedback').textContent = "";
   document.getElementById('feedback').className = "feedback";
   document.getElementById('next-btn').style.display = "none";
@@ -183,41 +211,98 @@ function initGame() {
     slotsContainer.appendChild(slot);
   }
   
-  // Scramble letters
-  let letters = currentWordObj.es.split('').map((char, index) => ({ char, index }));
+  // Scramble letters tracking original characteristics
+  poolLetters = currentWordObj.es.split('').map((char, index) => ({ char, index }));
   do {
-    shuffleArray(letters);
-  } while (letters.map(l => l.char).join('') === currentWordObj.es && letters.length > 1);
+    shuffleArray(poolLetters);
+  } while (poolLetters.map(l => l.char).join('') === currentWordObj.es && poolLetters.length > 1);
   
-  // Build pool tiles
+  renderPool();
+}
+
+function renderPool() {
   const poolContainer = document.getElementById('pool-container');
   poolContainer.innerHTML = "";
-  letters.forEach((item, poolIdx) => {
+  poolLetters.forEach((item, poolIdx) => {
     const tile = document.createElement('div');
     tile.className = "letter-tile";
     tile.textContent = item.char.toUpperCase();
     tile.id = `tile-${poolIdx}`;
-    tile.onclick = () => tapLetter(item.char, poolIdx);
+    tile.onclick = () => tapLetter(poolIdx);
+    
+    if (currentAnswerIndices.includes(poolIdx)) {
+      tile.classList.add('used');
+    }
     poolContainer.appendChild(tile);
   });
 }
 
-function tapLetter(char, poolIdx) {
-  const tile = document.getElementById(`tile-${poolIdx}`);
-  if (tile.classList.contains('used')) return;
-  
-  tile.classList.add('used');
-  currentAnswerIndices.push(poolIdx);
-  
-  // Render character inside slots
+function renderSlots() {
   const slots = document.querySelectorAll('.tile-slot');
-  const activeSlotIdx = currentAnswerIndices.length - 1;
-  slots[activeSlotIdx].textContent = char.toUpperCase();
-  slots[activeSlotIdx].classList.add('filled');
+  slots.forEach((slot, idx) => {
+    if (idx < currentAnswerIndices.length) {
+      const poolIdx = currentAnswerIndices[idx];
+      slot.textContent = poolLetters[poolIdx].char.toUpperCase();
+      slot.classList.add('filled');
+    } else {
+      slot.textContent = "";
+      slot.classList.remove('filled');
+      slot.classList.remove('hinted');
+    }
+  });
+}
+
+function tapLetter(poolIdx) {
+  if (currentAnswerIndices.includes(poolIdx)) return;
   
-  // Verify completion matching
+  currentAnswerIndices.push(poolIdx);
+  renderSlots();
+  renderPool();
+  
   if (currentAnswerIndices.length === currentWordObj.es.length) {
     checkAnswer();
+  }
+}
+
+function useHint() {
+  if (document.getElementById('next-btn').style.display === "block") return; // Already solved
+  if (coins < 10) {
+    const feedback = document.getElementById('feedback');
+    feedback.textContent = "❌ ¡No tienes suficientes monedas!";
+    feedback.className = "feedback wrong";
+    return;
+  }
+  
+  // Find index of the next targeted character needed sequentially
+  const currentFilledLength = currentAnswerIndices.length;
+  if (currentFilledLength >= currentWordObj.es.length) return;
+  
+  const neededChar = currentWordObj.es[currentFilledLength];
+  
+  // Search pool for unclicked tile holding that specific required value
+  let targetPoolIdx = -1;
+  for (let i = 0; i < poolLetters.length; i++) {
+    if (poolLetters[i].char === neededChar && !currentAnswerIndices.includes(i)) {
+      targetPoolIdx = i;
+      break;
+    }
+  }
+  
+  if (targetPoolIdx !== -1) {
+    coins -= 10;
+    document.getElementById('stat-coins').querySelector('span').textContent = coins;
+    
+    currentAnswerIndices.push(targetPoolIdx);
+    renderSlots();
+    renderPool();
+    
+    // Highlight the hinted cell visually
+    const slots = document.querySelectorAll('.tile-slot');
+    slots[currentAnswerIndices.length - 1].classList.add('hinted');
+    
+    if (currentAnswerIndices.length === currentWordObj.es.length) {
+      checkAnswer();
+    }
   }
 }
 
@@ -228,36 +313,30 @@ function checkAnswer() {
   
   if (userString === currentWordObj.es) {
     score += 100;
+    coins += 20; // Reward bonus coins on puzzle clear
     document.getElementById('stat-score').textContent = score;
-    feedback.textContent = "¡Excelente! +100 pts";
+    document.getElementById('stat-coins').querySelector('span').textContent = coins;
+    feedback.textContent = "¡Excelente! +100 pts (+20 🪙)";
     feedback.className = "feedback correct";
     document.getElementById('next-btn').style.display = "block";
   } else {
     feedback.textContent = "¡Inténtalo de nuevo!";
     feedback.className = "feedback wrong";
-    setTimeout(clearAnswer, 900); // Quick automated auto-reset if wrong
+    setTimeout(clearAnswer, 1000);
   }
 }
 
 function clearAnswer() {
-  if (document.getElementById('next-btn').style.display === "block") return; // Keep locked if solved
+  if (document.getElementById('next-btn').style.display === "block") return;
   currentAnswerIndices = [];
   document.getElementById('feedback').textContent = "";
   document.getElementById('feedback').className = "feedback";
-  
-  document.querySelectorAll('.tile-slot').forEach(s => {
-    s.textContent = "";
-    s.classList.remove('filled');
-  });
-  document.querySelectorAll('.letter-tile').forEach(t => {
-    t.classList.remove('used');
-  });
+  renderSlots();
+  renderPool();
 }
 
 function nextWord() {
   currentWordIdx++;
-  
-  // Level completion verification
   if (currentWordIdx >= LEVELS[currentLevelIdx].words.length) {
     showLevelModal();
   } else {
@@ -272,13 +351,17 @@ function showLevelModal() {
   
   if (currentLevelIdx < LEVELS.length - 1) {
     title.textContent = "¡Nivel Completado!";
-    text.textContent = "Amazing job! You've unlocked the next vocabulary pack.";
+    text.textContent = "Amazing job! You've unlocked the next vocabulary pack category.";
   } else {
     title.textContent = "🏆 ¡Gran Victoria!";
     text.textContent = `You cleared the entire library deck! Ultimate Score: ${score} points.`;
-    currentLevelIdx = -1; // Loop back around completely on restart
+    currentLevelIdx = -1; 
   }
   modal.classList.add('show');
+}
+
+function closeWelcomeModal() {
+  document.getElementById('welcome-modal').classList.remove('show');
 }
 
 function closeModal() {
